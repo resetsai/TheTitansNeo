@@ -14,10 +14,8 @@ import net.byAqua3.thetitansneo.loader.TheTitansNeoAttributes;
 import net.byAqua3.thetitansneo.loader.TheTitansNeoEnchantments;
 import net.byAqua3.thetitansneo.loader.TheTitansNeoItemTags;
 import net.byAqua3.thetitansneo.loader.TheTitansNeoItems;
-import net.byAqua3.thetitansneo.loader.TheTitansNeoMobEffects;
 import net.byAqua3.thetitansneo.loader.TheTitansNeoTriggers;
 import net.byAqua3.thetitansneo.util.ItemUtils;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
@@ -40,7 +38,6 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerHeartTypeEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.ExplosionKnockbackEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
@@ -166,17 +163,6 @@ public class TheTitansNeoEvent {
 			}
 		} else if (ItemUtils.isUltimateTool(item)) {
 			itemStack.mineBlock(level, blockState, blockPos, player);
-		}
-	}
-
-	@SubscribeEvent
-	public void onPlayerHeartType(PlayerHeartTypeEvent event) {
-		Player player = event.getEntity();
-
-		if (player.hasEffect(TheTitansNeoMobEffects.RADIATION)) {
-			event.setType(Gui.HeartType.POISIONED);
-		} else if (player.hasEffect(TheTitansNeoMobEffects.ADVANCED_WITHER)) {
-			event.setType(Gui.HeartType.WITHERED);
 		}
 	}
 

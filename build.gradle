@@ -7,10 +7,34 @@ group = 'net.byAqua3.thetitansneo'
 version = '1.0.9'
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
+def neoVersion = '21.1.209'
 neoForge {
-    version = '21.1.209'
+    version = neoVersion
     mods {
         thetitansneo { sourceSet sourceSets.main }
+    }
+    unitTest {
+        enable()
+        testedMod = mods.thetitansneo
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation "net.neoforged:testframework:${neoVersion}"
+}
+
+test {
+    useJUnitPlatform()
+    maxHeapSize = '2G'
+    testLogging {
+        events 'passed', 'failed', 'skipped'
+        exceptionFormat = 'full'
     }
 }
 
@@ -23,7 +47,7 @@ processResources {
         mod_id: 'thetitansneo', mod_name: 'TheTitansNeo', mod_version: project.version,
         mod_license: 'All Rights Reserved', mod_authors: 'Aqua3',
         mod_description: 'The Titans Neo', loader_version_range: '[4,)',
-        neo_version_range: '[21.1.209,21.2)', minecraft_version_range: '[1.21.1,1.21.2)'
+        neo_version_range: "[${neoVersion},21.2)", minecraft_version_range: '[1.21.1,1.21.2)'
     ]
     inputs.properties(metadata)
     filesMatching('META-INF/neoforge.mods.toml') { expand(metadata) }

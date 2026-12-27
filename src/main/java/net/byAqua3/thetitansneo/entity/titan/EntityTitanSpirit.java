@@ -3,6 +3,7 @@ package net.byAqua3.thetitansneo.entity.titan;
 import java.util.List;
 
 import net.byAqua3.thetitansneo.entity.EntityFlying;
+import net.byAqua3.thetitansneo.entity.TitanEffects;
 import net.byAqua3.thetitansneo.entity.minion.EnumMinionType;
 import net.byAqua3.thetitansneo.entity.minion.IMinion;
 import net.byAqua3.thetitansneo.loader.TheTitansNeoDamageTypes;
@@ -65,6 +66,10 @@ public class EntityTitanSpirit extends EntityFlying {
 
 	public String getSpiritName() {
 		return this.entityData.get(SPIRIT_NAME);
+	}
+
+	static boolean isWitherzilla(String name) {
+		return "entity.thetitansneo.witherzilla".equalsIgnoreCase(name);
 	}
 
 	public void setSpiritName(String name) {
@@ -158,7 +163,7 @@ public class EntityTitanSpirit extends EntityFlying {
 	}
 
 	public boolean transformTitan() {
-		if (!this.level().isClientSide()) {
+		if (!this.isRemoved() && !this.level().isClientSide()) {
 			if (this.getSpiritName().equalsIgnoreCase("entity.thetitansneo.omegafish")) {
 				this.level().explode(this, this.getX(), this.getY(), this.getZ(), 18.0F, true, ExplosionInteraction.MOB);
 
@@ -274,9 +279,9 @@ public class EntityTitanSpirit extends EntityFlying {
 			if (entity.getClass() == TheTitansNeoMinions.MINIONS.get(this.getSpiritName())) {
 				if (entity instanceof IMinion) {
 					IMinion minion = (IMinion) entity;
-					if (minion.getMinionType() == EnumMinionType.TEMPLAR) {
+					if (minion.getMinionType() == EnumMinionType.TEMPLAR && this.transformTitan()) {
 						entity.discard();
-						return this.transformTitan();
+						return true;
 					}
 				}
 			}
@@ -411,7 +416,7 @@ public class EntityTitanSpirit extends EntityFlying {
 			if (this.getY() >= 254.0D) {
 				this.setVesselHunting(true);
 
-				if (this.getRandom().nextInt(2) == 0 || this.getSpiritName().equalsIgnoreCase("entity.thetitansneo.witherzilla")) {
+				if (this.getRandom().nextInt(2) == 0 || isWitherzilla(this.getSpiritName())) {
 					if (!this.isSilent()) {
 						this.level().globalLevelEvent(1023, this.blockPosition(), 0);
 					}
@@ -429,7 +434,7 @@ public class EntityTitanSpirit extends EntityFlying {
 			List<Entity> entities = this.level().getEntities(this, this.getBoundingBox().inflate(256.0D, 256.0D, 256.0D));
 			for (Entity entity : entities) {
 				if (entity != null) {
-					if (this.getSpiritName() == "entity.thetitansneo.witherzilla") {
+					if (isWitherzilla(this.getSpiritName())) {
 						if (entity instanceof Player) {
 							this.waypointX = entity.getX();
 							this.waypointY = entity.getY();
@@ -464,6 +469,11 @@ public class EntityTitanSpirit extends EntityFlying {
 		this.level().getProfiler().pop();
 	}
 
+	static Vec3 pullVelocity(Vec3 direction, boolean crouching) {
+		double speed = crouching ? 0.2D : 0.4D;
+		return direction.normalize().scale(speed * speed);
+	}
+
 	@Override
 	public void tick() {
 		super.tick();
@@ -474,8 +484,8 @@ public class EntityTitanSpirit extends EntityFlying {
 
 		if (this.getSoul() < 0.0F) {
 			this.setSoul(0.0F);
-		} else if (this.getSoul() >= this.getMaxSoul()) {
-			this.transformTitan();
+		} else if (this.getSoul() >= this.getMaxSoul() && this.transformTitan()) {
+			return;
 		}
 
 		if (this.getY() <= -100.0D) {
@@ -502,31 +512,20 @@ public class EntityTitanSpirit extends EntityFlying {
 					livingEntity.hurt(new DamageSource(damageType, this), 2.0F);
 					this.setSoul(this.getSoul() + 2.0F);
 				}
-				double speed = livingEntity.isCrouching() ? 0.2D : 0.4D;
-				double mx = this.getX() - livingEntity.getX();
-				double my = (this.getY() + this.getBbHeight() / 2.0F) - (livingEntity.getY() + livingEntity.getBbHeight() / 2.0F);
-				double mz = this.getZ() - livingEntity.getZ();
-				float f2 = (float) Math.sqrt(mx * mx + my * my + mz * mz);
-
-				entity.push(mx / f2 * speed * speed, my / f2 * speed * speed, mz / f2 * speed * speed);
-
-				short particleCount = (short) (int) this.distanceTo(livingEntity);
-				for (int i = 0; i < particleCount; i++) {
-					double d9 = i / (particleCount - 1.0D);
-					double d6 = this.getX() + mx * -d9;
-					double d7 = this.getY() + 4.0D + my * -d9;
-					double d8 = this.getZ() + mz * -d9;
-
-					this.level().addParticle(ParticleTypes.FIREWORK, d6, d7, d8, livingEntity.getDeltaMovement().x, livingEntity.getDeltaMovement().y, livingEntity.getDeltaMovement().z);
-				}
+				Vec3 direction = TitanEffects.centerOffset(livingEntity, this);
+				Vec3 pull = pullVelocity(direction, livingEntity.isCrouching());
+				entity.push(pull.x, pull.y, pull.z);
+				TitanEffects.fireworkTrail(this, livingEntity, 4.0D, 1.0F, 0.0D);
 			}
 		}
 
 		entities = this.level().getEntities(this, this.getBoundingBox());
 		for (Entity entity : entities) {
 			if (entity != null) {
-				if (entity instanceof LivingEntity && !(entity instanceof EntityTitan) && !(entity instanceof EntityTitanSpirit) && !this.transformTitan(entity)) {
-					LivingEntity livingEntity = (LivingEntity) entity;
+				if (entity instanceof LivingEntity livingEntity && !(entity instanceof EntityTitan) && !(entity instanceof EntityTitanSpirit)) {
+					if (this.transformTitan(entity)) {
+						return;
+					}
 
 					livingEntity.hurt(new DamageSource(damageType, this), 100.0F);
 					if (!this.level().isClientSide()) {

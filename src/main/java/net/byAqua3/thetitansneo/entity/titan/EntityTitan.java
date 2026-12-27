@@ -1097,8 +1097,8 @@ public class EntityTitan extends AmbientCreature implements IAnimatedEntity, IEn
 			double d0 = (part.getBoundingBox().minX + part.getBoundingBox().maxX) / 2.0D;
 			double d1 = (part.getBoundingBox().minZ + part.getBoundingBox().maxZ) / 2.0D;
 
+			boolean leg = EntityTitanPart.isLegName(part.getPartName());
 			for (Entity entity : entities) {
-				boolean leg = (part.getPartName() == "rightleg" || part.getPartName() == "leftleg" || part.getPartName() == "leg1" || part.getPartName() == "leg2" || part.getPartName() == "leg3" || part.getPartName() == "leg4");
 				if (entity != null && this.canAttackEntity(entity) && !(entity instanceof WitherSkull) && !(entity instanceof IEntityProjectileTitan) && !(entity instanceof EntityHarcadiumArrow) && !(entity instanceof EntityExperienceOrbTitan) && !(entity instanceof EntityItemTitan) && !(entity instanceof EntityTitan) && !(entity instanceof EntityTitanPart) && !(entity instanceof EntityTitanSpirit)) {
 					double d2 = entity.getX() - d0;
 					double d3 = entity.getZ() - d1;

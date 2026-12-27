@@ -42,6 +42,13 @@ public class EntityTitanPart extends PartEntity<EntityTitan> {
 		return this.entityData.get(PART_NAME);
 	}
 
+	static boolean isLegName(String name) {
+		return switch (name) {
+			case "rightleg", "leftleg", "leg1", "leg2", "leg3", "leg4" -> true;
+			default -> false;
+		};
+	}
+
 	public void setPartName(String partName) {
 		this.entityData.set(PART_NAME, partName);
 	}

@@ -7,18 +7,22 @@ import java.util.regex.Pattern;
 import net.byAqua3.thetitansneo.entity.titan.EntityWitherzilla;
 import net.byAqua3.thetitansneo.item.ItemUltimaBlade;
 import net.byAqua3.thetitansneo.loader.TheTitansNeoDimensions;
+import net.byAqua3.thetitansneo.loader.TheTitansNeoMobEffects;
 import net.byAqua3.thetitansneo.util.ItemUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Gui;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerHeartTypeEvent;
 
 public class TheTitansNeoClientEvent {
 
@@ -74,6 +78,17 @@ public class TheTitansNeoClientEvent {
 					event.getToolTip().set(i, Component.literal(text));
 				}
 			}
+		}
+	}
+
+	@SubscribeEvent
+	public void onPlayerHeartType(PlayerHeartTypeEvent event) {
+		Player player = event.getEntity();
+
+		if (player.hasEffect(TheTitansNeoMobEffects.RADIATION)) {
+			event.setType(Gui.HeartType.POISIONED);
+		} else if (player.hasEffect(TheTitansNeoMobEffects.ADVANCED_WITHER)) {
+			event.setType(Gui.HeartType.WITHERED);
 		}
 	}
 

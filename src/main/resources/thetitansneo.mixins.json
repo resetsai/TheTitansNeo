@@ -2,17 +2,18 @@
 	"required": true,
 	"package": "net.byAqua3.thetitansneo.mixin",
 	"compatibilityLevel": "JAVA_21",
-	"refmap": "mixins.thetitansneo.refmap.json",
 	"mixins": [
-		"MixinItemRenderer",
 		"MixinItemStack",
-		"MixinEntityRenderer",
-		"MixinEntityRenderDispatcher",
 		"MixinRangedAttribute",
 		"MixinChunkGenerator",
 		"MixinLivingEntity",
 		"MixinEntityType",
-		"MixinEntityDataAccessor",
+		"MixinEntityDataAccessor"
+	],
+	"client": [
+		"MixinItemRenderer",
+		"MixinEntityRenderer",
+		"MixinEntityRenderDispatcher",
 		"MixinGameRenderer",
 		"MixinLevelRenderer",
 		"MixinClientPacketListener",

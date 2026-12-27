@@ -18,5 +18,5 @@ public class TheTitansNeoNetworks {
 		PayloadRegistrar registrar = event.registrar("1");
 
 		registrar = registrar.executesOn(HandlerThread.MAIN);
-		registrar.playBidirectional(PacketAnimation.TYPE, PacketAnimation.STREAM_CODEC, new PacketAnimation.Handler());
+		registrar.playToClient(PacketAnimation.TYPE, PacketAnimation.STREAM_CODEC, new PacketAnimation.Handler());
 	}}

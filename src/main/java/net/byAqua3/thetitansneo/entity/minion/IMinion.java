@@ -1,5 +1,6 @@
 package net.byAqua3.thetitansneo.entity.minion;
 
+import net.byAqua3.thetitansneo.entity.TitanEffects;
 import net.byAqua3.thetitansneo.entity.titan.EntityTitan;
 import net.byAqua3.thetitansneo.loader.TheTitansNeoConfigs;
 import net.minecraft.core.BlockPos;
@@ -54,6 +55,13 @@ public interface IMinion {
 	}
 
 	public default void refreshAttributes() {
+	}
+
+	default void spawnTemplarDeathTrail() {
+		EntityTitan master = this.getMaster();
+		if (master != null && this instanceof Entity minion) {
+			TitanEffects.fireworkTrail(minion, master, minion.getEyeHeight(), 2.0F, 0.2D);
+		}
 	}
 
 	public EntityTitan getMaster();

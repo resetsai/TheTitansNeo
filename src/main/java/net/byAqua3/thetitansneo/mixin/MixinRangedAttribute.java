@@ -24,9 +24,8 @@ public abstract class MixinRangedAttribute {
 	public void injected(CallbackInfo callbackInfo) {
 		RangedAttribute attribute = (RangedAttribute) (Object) this;
 		
-		if (attribute.getDescriptionId() == "attribute.name.generic.max_health") {
-			this.setMaxValue(Double.MAX_VALUE);
-		} else if (attribute.getDescriptionId() == "attribute.name.generic.armor") {
+		String id = attribute.getDescriptionId();
+		if ("attribute.name.generic.max_health".equals(id) || "attribute.name.generic.armor".equals(id)) {
 			this.setMaxValue(Double.MAX_VALUE);
 		}
 	}}

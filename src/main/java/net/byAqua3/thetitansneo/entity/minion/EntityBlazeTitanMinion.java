@@ -647,19 +647,7 @@ public class EntityBlazeTitanMinion extends Blaze implements RangedAttackMob, IM
 			this.setDeltaMovement(0.0D, 0.0D, 0.0D);
 			this.move(MoverType.SELF, new Vec3(0.0D, 0.1D, 0.0D));
 
-			if (this.getMaster() != null) {
-				double mx = this.getX() - this.getMaster().getX();
-				double my = (this.getY() + this.getBbHeight() / 2.0F) - (this.getMaster().getY() + this.getMaster().getBbHeight() / 2.0F);
-				double mz = this.getZ() - this.getMaster().getZ();
-				short particleCount = (short) (int) (this.distanceTo(this.getMaster()) * 2.0F);
-				for (int i = 0; i < particleCount; i++) {
-					double d9 = i / (particleCount - 1.0D);
-					double d6 = this.getX() + mx * -d9;
-					double d7 = this.getY() + this.getEyeHeight() + my * -d9;
-					double d8 = this.getZ() + mz * -d9;
-					this.level().addParticle(ParticleTypes.FIREWORK, d6, d7, d8, this.getMaster().getDeltaMovement().x, this.getMaster().getDeltaMovement().y + 0.2D, this.getMaster().getDeltaMovement().z);
-				}
-			}
+			this.spawnTemplarDeathTrail();
 
 			if (this.deathTicks == 1) {
 				if (!this.isSilent()) {
