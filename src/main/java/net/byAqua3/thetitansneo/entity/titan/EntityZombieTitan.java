@@ -115,32 +115,12 @@ public class EntityZombieTitan extends EntityTitan implements IEntityMultiPartTi
 	}
 
 	@Override
-	public int getBossBarWidth() {
-		return 185;
-	}
-
-	@Override
 	public int getBossBarHeight() {
 		return 22;
 	}
 
 	@Override
 	public int getBossBarInterval() {
-		return 7;
-	}
-
-	@Override
-	public int getBossBarVOffset() {
-		return 0;
-	}
-
-	@Override
-	public int getBossBarVHeight() {
-		return 0;
-	}
-
-	@Override
-	public int getBossBarTextOffset() {
 		return 7;
 	}
 

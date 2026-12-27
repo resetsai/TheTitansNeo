@@ -8,6 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.BossEvent.BossBarColor;
 import net.minecraft.world.BossEvent.BossBarOverlay;
 import net.neoforged.neoforge.common.TranslatableEnum;
@@ -79,7 +80,7 @@ public record TitanBarSettings(boolean enabled, int range, Color color, Overlay 
 	}
 
 	public static void handle(TitanBarSettings settings, IPayloadContext context) {
-		if (context.player() instanceof net.minecraft.server.level.ServerPlayer player) {
+		if (context.player() instanceof ServerPlayer player) {
 			ServerTitanBossBars.INSTANCE.configure(player, settings);
 			if (!settings.enabled) {
 				// Ordered after vanilla REMOVE packets, even when switching modes rapidly.

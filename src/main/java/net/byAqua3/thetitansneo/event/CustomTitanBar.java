@@ -5,6 +5,7 @@ import net.byAqua3.thetitansneo.entity.IBossBarDisplay;
 import net.byAqua3.thetitansneo.entity.titan.EntityTitan;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.locale.Language;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.AABB;
 
@@ -12,6 +13,9 @@ final class CustomTitanBar extends TitanBarState {
 	private final IBossBarDisplay display;
 	private ResourceLocation texture;
 	private String numbers;
+	private Language language;
+	private int nameHalfWidth;
+	private int healthHalfWidth;
 	private float trail;
 	private boolean shown;
 
@@ -28,32 +32,38 @@ final class CustomTitanBar extends TitanBarState {
 		shown = false;
 	}
 
-	void update(AABB player, int range, boolean animated) {
+	boolean update(AABB player, int range, boolean animated, Font font) {
 		if (!visible() || !inRange(player, titan.getBoundingBox(), range)) {
 			hide();
-			return;
+			return false;
 		}
 		float previous = health;
 		float previousMax = maximum;
-		if (refresh()) {
+		boolean changed = refresh();
+		boolean reloaded = language != Language.getInstance();
+		if (changed) {
 			texture = display.getBossBarTexture();
 		}
-		if (numbers == null || previous != health || previousMax != maximum) {
-			numbers = Math.round(health) + "/" + Math.round(maximum);
+		if (changed || reloaded) {
+			nameHalfWidth = font.width(name) / 2;
 		}
+		if (numbers == null || reloaded || previous != health || previousMax != maximum) {
+			numbers = Math.round((double) health) + "/" + Math.round((double) maximum);
+			healthHalfWidth = font.width(numbers) / 2;
+		}
+		language = Language.getInstance();
 		if (!shown || !animated || trail <= health) {
 			trail = health;
 		} else {
 			trail = Math.min(trail, maximum);
-			trail = Math.max(health, trail - Math.max(0.1F, (trail - health) * 0.1F));
+			float step = Math.max(Math.ulp(trail), Math.max(0.1F, (trail - health) * 0.1F));
+			trail = Math.max(health, trail - step);
 		}
 		shown = texture != null;
+		return shown;
 	}
 
 	int draw(GuiGraphics graphics, Font font, int y) {
-		if (!shown) {
-			return y;
-		}
 		int width = display.getBossBarWidth();
 		int height = display.getBossBarHeight();
 		int x = (graphics.guiWidth() - width) / 2;
@@ -69,8 +79,8 @@ final class CustomTitanBar extends TitanBarState {
 		}
 		int textY = y + height - display.getBossBarTextOffset();
 		int center = x + width / 2 + 1;
-		graphics.drawString(font, name, center - font.width(name) / 2, textY, display.getBossBarNameColor());
-		graphics.drawString(font, numbers, center - font.width(numbers) / 2, textY + 10, display.getBossBarHealthColor());
+		graphics.drawString(font, name, center - nameHalfWidth, textY, display.getBossBarNameColor());
+		graphics.drawString(font, numbers, center - healthHalfWidth, textY + 10, display.getBossBarHealthColor());
 		return y + height + display.getBossBarInterval() + 12;
 	}
 }

@@ -203,6 +203,60 @@ public class TitanBossBarGameTests {
 	}
 
 	@GameTest(templateNamespace = "minecraft", template = "bastion/mobs/empty")
+	public static void hugeHealthUpdatesKeepTheSameRoundedTitle(GameTestHelper helper) {
+		var boss = WITHERZILLA.get().create(helper.getLevel());
+		var bar = new TitanBarState(boss);
+		boss.tickCount = 0;
+		bar.refresh();
+		helper.assertTrue(bar.title(false).getString().equals("Regnator"), "Missing alias");
+		boss.tickCount = 10;
+		bar.refresh();
+		var full = bar.title(true);
+		helper.assertTrue(full.getString().endsWith(" 20M/20M") && !bar.title(false).getString().equals("Regnator"), "Bad full title");
+		boss.setTitanHealth(19_999_994);
+		bar.refresh();
+		helper.assertTrue(bar.title(true) == full && bar.progress() < 1, "Tiny change rebuilt the title or lost progress");
+		boss.setTitanHealth(10_000_000);
+		bar.refresh();
+		helper.assertTrue(bar.title(true).getString().endsWith(" 10M/20M") && bar.progress() == 0.5F, "Bad half-health title");
+		boss.setInvulTime(1000);
+		bar.refresh();
+		helper.assertTrue(bar.title(false).getString().equals("Regnator"), "Missing invulnerable alias");
+		boss.setCustomName(Component.literal("Name tag"));
+		bar.refresh();
+		helper.assertTrue(bar.title(true).getString().equals("Name tag 10M/20M"), "Custom name lost");
+		helper.succeed();
+	}
+
+	@GameTest(templateNamespace = "minecraft", template = "bastion/mobs/empty")
+	public static void barNamesFollowTheEntityVariant(GameTestHelper helper) {
+		var zombie = ZOMBIE_TITAN.get().create(helper.getLevel());
+		var zombieBar = new TitanBarState(zombie);
+		zombieBar.refresh();
+		zombie.setBaby(true);
+		zombieBar.refresh();
+		helper.assertTrue(zombieBar.title(false).equals(zombie.getName()), "Baby zombie title not updated");
+		zombie.setVillager(true);
+		zombieBar.refresh();
+		helper.assertTrue(zombieBar.title(false).equals(zombie.getName()), "Villager title not updated");
+
+		var piglin = ZOMBIFIED_PIGLIN_TITAN.get().create(helper.getLevel());
+		var piglinBar = new TitanBarState(piglin);
+		piglinBar.refresh();
+		piglin.setBaby(true);
+		piglinBar.refresh();
+		helper.assertTrue(piglinBar.title(false).equals(piglin.getName()), "Baby piglin title not updated");
+
+		var creeper = CREEPER_TITAN.get().create(helper.getLevel());
+		var creeperBar = new TitanBarState(creeper);
+		creeperBar.refresh();
+		creeper.setCharged(true);
+		creeperBar.refresh();
+		helper.assertTrue(creeperBar.title(false).equals(creeper.getName()), "Charged creeper title not updated");
+		helper.succeed();
+	}
+
+	@GameTest(templateNamespace = "minecraft", template = "bastion/mobs/empty")
 	public static void allTitanTypesUseNativeBars(GameTestHelper helper) {
 		checkType(helper, SNOW_GOLEM_TITAN.get(), WHITE);
 		checkType(helper, SLIME_TITAN.get(), GREEN);

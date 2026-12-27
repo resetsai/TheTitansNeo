@@ -59,7 +59,9 @@ class TitanBarTest {
 		assertEquals("0", TitanBarState.compact(0));
 		assertEquals("123", TitanBarState.compact(123));
 		assertEquals("12.5K", TitanBarState.compact(12_500));
-		assertEquals("1M", TitanBarState.compact(999_999));
+		assertEquals("1M", TitanBarState.compact(TitanBarState.roundedHealth(999_999)));
+		assertEquals("19.9M", TitanBarState.compact(TitanBarState.roundedHealth(19_938_100)));
+		assertEquals(TitanBarState.roundedHealth(20_000_000), TitanBarState.roundedHealth(19_999_994));
 		assertEquals("20M", TitanBarState.compact(20_000_000));
 	}
 

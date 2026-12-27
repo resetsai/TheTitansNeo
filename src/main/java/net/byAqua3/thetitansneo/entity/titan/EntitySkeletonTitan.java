@@ -128,33 +128,8 @@ public class EntitySkeletonTitan extends EntityTitan implements IEntityMultiPart
 	}
 
 	@Override
-	public int getBossBarWidth() {
-		return 185;
-	}
-
-	@Override
 	public int getBossBarHeight() {
 		return 24;
-	}
-
-	@Override
-	public int getBossBarInterval() {
-		return 5;
-	}
-
-	@Override
-	public int getBossBarVOffset() {
-		return 0;
-	}
-
-	@Override
-	public int getBossBarVHeight() {
-		return 0;
-	}
-
-	@Override
-	public int getBossBarTextOffset() {
-		return 7;
 	}
 
 	@Override

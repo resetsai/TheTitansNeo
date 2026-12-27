@@ -29,10 +29,10 @@ public final class TheTitansBossBarEvent {
 	public static final TheTitansBossBarEvent INSTANCE = new TheTitansBossBarEvent();
 
 	private final List<CustomTitanBar> tracked = new ArrayList<>();
+	private final List<CustomTitanBar> visible = new ArrayList<>();
 	private LocalPlayer player;
 	private TitanBarSettings sent = TitanBarSettings.DISABLED;
 	private int pendingRemovals;
-	private boolean custom;
 	private int nextY;
 
 	private TheTitansBossBarEvent() {}
@@ -48,6 +48,7 @@ public final class TheTitansBossBarEvent {
 	public void onLeave(EntityLeaveLevelEvent event) {
 		if (event.getEntity() instanceof EntityTitan titan && event.getLevel().isClientSide()) {
 			tracked.removeIf(bar -> bar.belongsTo(titan));
+			visible.removeIf(bar -> bar.belongsTo(titan));
 		}
 	}
 
@@ -55,14 +56,14 @@ public final class TheTitansBossBarEvent {
 	public void onUnload(LevelEvent.Unload event) {
 		if (event.getLevel().isClientSide()) {
 			tracked.clear();
-			custom = false;
+			visible.clear();
 		}
 	}
 
 	@SubscribeEvent
 	public void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
 		tracked.clear();
-		custom = false;
+		visible.clear();
 		player = null;
 		sent = TitanBarSettings.DISABLED;
 		pendingRemovals = 0;
@@ -98,42 +99,45 @@ public final class TheTitansBossBarEvent {
 			pendingRemovals++;
 			PacketDistributor.sendToServer(sent);
 		}
-		if (mode != Mode.CUSTOM || pendingRemovals != 0) {
-			if (custom) {
-				tracked.forEach(CustomTitanBar::hide);
-				custom = false;
+		if (mode != Mode.CUSTOM || pendingRemovals != 0 || mc.options.hideGui) {
+			if (!visible.isEmpty()) {
+				visible.forEach(CustomTitanBar::hide);
+				visible.clear();
 			}
 			return;
 		}
-		custom = true;
 		if (tracked.isEmpty() || mc.isPaused()) {
 			return;
 		}
 		int range = TheTitansNeoConfigs.titanBossBarRange.get();
 		boolean animated = TheTitansNeoConfigs.titanBossBarAnimated.get();
+		visible.clear();
 		for (int i = 0; i < tracked.size(); i++) {
-			tracked.get(i).update(player.getBoundingBox(), range, animated);
+			CustomTitanBar bar = tracked.get(i);
+			if (bar.update(player.getBoundingBox(), range, animated, mc.font)) {
+				visible.add(bar);
+			}
 		}
 	}
 
 	// Draw below the native stack. Never translate its pose stack or cancel another mod's event.
 	@SubscribeEvent
 	public void onPre(RenderGuiLayerEvent.Pre event) {
-		if (custom && VanillaGuiLayers.BOSS_OVERLAY.equals(event.getName())) {
+		if (!visible.isEmpty() && VanillaGuiLayers.BOSS_OVERLAY.equals(event.getName())) {
 			nextY = 12;
 		}
 	}
 
 	@SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
 	public void onProgress(CustomizeGuiOverlayEvent.BossEventProgress event) {
-		if (custom) {
+		if (!visible.isEmpty()) {
 			nextY = event.getY() + event.getIncrement();
 		}
 	}
 
 	@SubscribeEvent
 	public void onPost(RenderGuiLayerEvent.Post event) {
-		if (!custom || tracked.isEmpty() || !VanillaGuiLayers.BOSS_OVERLAY.equals(event.getName())) {
+		if (visible.isEmpty() || !VanillaGuiLayers.BOSS_OVERLAY.equals(event.getName())) {
 			return;
 		}
 		Minecraft mc = Minecraft.getInstance();
@@ -145,8 +149,8 @@ public final class TheTitansBossBarEvent {
 		int y = nextY;
 		RenderSystem.enableBlend();
 		try {
-			for (int i = 0; i < tracked.size() && y < limit; i++) {
-				y = tracked.get(i).draw(graphics, mc.font, y);
+			for (int i = 0; i < visible.size() && y < limit; i++) {
+				y = visible.get(i).draw(graphics, mc.font, y);
 			}
 		} finally {
 			RenderSystem.disableBlend();

@@ -62,21 +62,6 @@ public class EntityMagmaCubeTitan extends EntitySlimeTitan {
 	}
 
 	@Override
-	public int getBossBarInterval() {
-		return 2;
-	}
-
-	@Override
-	public int getBossBarVOffset() {
-		return 0;
-	}
-
-	@Override
-	public int getBossBarVHeight() {
-		return 0;
-	}
-
-	@Override
 	public int getBossBarTextOffset() {
 		return 7;
 	}

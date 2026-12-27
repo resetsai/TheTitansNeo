@@ -114,32 +114,12 @@ public class EntityZombifiedPiglinTitan extends EntityTitan implements IEntityMu
 	}
 
 	@Override
-	public int getBossBarWidth() {
-		return 185;
-	}
-
-	@Override
 	public int getBossBarHeight() {
 		return 27;
 	}
 
 	@Override
 	public int getBossBarInterval() {
-		return 7;
-	}
-
-	@Override
-	public int getBossBarVOffset() {
-		return 0;
-	}
-
-	@Override
-	public int getBossBarVHeight() {
-		return 0;
-	}
-
-	@Override
-	public int getBossBarTextOffset() {
 		return 7;
 	}
 

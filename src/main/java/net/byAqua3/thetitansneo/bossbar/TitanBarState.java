@@ -23,8 +23,11 @@ public class TitanBarState {
 	protected Component name;
 	protected float health;
 	protected float maximum;
+	protected int revision;
 	private Component customName;
 	private Component numericName;
+	private long shownHealth;
+	private long shownMaximum;
 	private int variant = -1;
 
 	protected TitanBarState(EntityTitan titan) {
@@ -57,10 +60,10 @@ public class TitanBarState {
 					? wither.getFormName(form == 1) : titan.getName();
 			numericName = null;
 		}
-		if (health != hp || maximum != max) {
+		if (changed || health != hp || maximum != max) {
 			health = hp;
 			maximum = max;
-			numericName = null;
+			revision++;
 		}
 		return changed;
 	}
@@ -104,18 +107,31 @@ public class TitanBarState {
 		if (!numbers) {
 			return name;
 		}
-		if (numericName == null) {
-			numericName = Component.empty().append(name).append(" " + compact(health) + "/" + compact(maximum));
+		// Avoid rebuilding a component for every point of damage on multi-million HP titans.
+		long hp = roundedHealth(health);
+		long max = roundedHealth(maximum);
+		if (numericName == null || shownHealth != hp || shownMaximum != max) {
+			shownHealth = hp;
+			shownMaximum = max;
+			numericName = Component.empty().append(name).append(" " + compact(hp) + "/" + compact(max));
 		}
 		return numericName;
 	}
 
-	static String compact(float value) {
+	static long roundedHealth(float value) {
 		if (value < 1_000) {
-			return Integer.toString(Math.round(value));
+			return Math.round(value);
 		}
-		int unit = value < 999_950 ? 1_000 : 1_000_000;
-		long tenths = Math.round(value * 10.0 / unit);
+		int step = value < 999_950 ? 100 : 100_000;
+		return value >= Long.MAX_VALUE ? Long.MAX_VALUE : Math.round((double) value / step) * step;
+	}
+
+	static String compact(long rounded) {
+		if (rounded < 1_000) {
+			return Long.toString(rounded);
+		}
+		int unit = rounded < 1_000_000 ? 1_000 : 1_000_000;
+		long tenths = rounded / (unit / 10);
 		String suffix = unit == 1_000 ? "K" : "M";
 		return tenths % 10 == 0 ? tenths / 10 + suffix : tenths / 10 + "." + tenths % 10 + suffix;
 	}

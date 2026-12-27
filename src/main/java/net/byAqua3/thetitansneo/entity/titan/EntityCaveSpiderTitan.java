@@ -69,41 +69,6 @@ public class EntityCaveSpiderTitan extends EntitySpiderTitan {
 	}
 
 	@Override
-	public int getBossBarNameColor() {
-		return 11013646;
-	}
-
-	@Override
-	public int getBossBarWidth() {
-		return 187;
-	}
-
-	@Override
-	public int getBossBarHeight() {
-		return 23;
-	}
-
-	@Override
-	public int getBossBarInterval() {
-		return 5;
-	}
-
-	@Override
-	public int getBossBarVOffset() {
-		return 0;
-	}
-
-	@Override
-	public int getBossBarVHeight() {
-		return 0;
-	}
-
-	@Override
-	public int getBossBarTextOffset() {
-		return 7;
-	}
-
-	@Override
 	protected void registerGoals() {
 		super.registerGoals();
 		this.targetSelector.removeAllGoals(goal -> true);

@@ -99,16 +99,6 @@ public class EntitySlimeTitan extends EntityTitan implements IBossBarDisplay {
 	}
 
 	@Override
-	public int getBossBarVOffset() {
-		return 0;
-	}
-
-	@Override
-	public int getBossBarVHeight() {
-		return 0;
-	}
-
-	@Override
 	public int getBossBarTextOffset() {
 		return 14;
 	}

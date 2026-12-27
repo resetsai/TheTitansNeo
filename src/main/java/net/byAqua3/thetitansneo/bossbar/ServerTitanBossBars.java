@@ -115,17 +115,31 @@ public final class ServerTitanBossBars {
 		}
 	}
 
-	// One vanilla event per requested appearance. Range is a membership rule, not a style.
+	private static final class Subscription {
+		final Viewer viewer;
+		boolean shown;
+
+		Subscription(Viewer viewer) {
+			this.viewer = viewer;
+		}
+	}
+
+	// Players share the same vanilla event even when their display ranges differ.
 	private static final class Group {
 		final TitanBarSettings style;
-		final List<Viewer> viewers = new ArrayList<>();
+		final List<Subscription> subscriptions = new ArrayList<>();
 		ServerBossEvent event;
+		int revision;
 
 		Group(TitanBarSettings style) {
 			this.style = style;
 		}
 
 		void refresh(Bar bar) {
+			if (event != null && revision == bar.revision) {
+				return;
+			}
+			revision = bar.revision;
 			var color = style.color().resolve(TitanBarState.automaticColor(bar.titan));
 			var title = bar.title(style.showHealth());
 			if (event == null) {
@@ -150,26 +164,30 @@ public final class ServerTitanBossBars {
 		void subscribe(Viewer viewer) {
 			for (Group group : groups) {
 				if (group.style.sameStyle(viewer.settings)) {
-					group.viewers.add(viewer);
+					group.subscriptions.add(new Subscription(viewer));
 					return;
 				}
 			}
 			Group group = new Group(viewer.settings);
-			group.viewers.add(viewer);
+			group.subscriptions.add(new Subscription(viewer));
 			groups.add(group);
 		}
 
 		boolean unsubscribe(Viewer viewer) {
 			for (int i = 0; i < groups.size(); i++) {
 				Group group = groups.get(i);
-				if (group.viewers.remove(viewer)) {
-					if (group.event != null) {
-						group.event.removePlayer(viewer.player);
+				for (int j = 0; j < group.subscriptions.size(); j++) {
+					Subscription subscription = group.subscriptions.get(j);
+					if (subscription.viewer == viewer) {
+						if (subscription.shown) {
+							group.event.removePlayer(viewer.player);
+						}
+						group.subscriptions.remove(j);
+						if (group.subscriptions.isEmpty()) {
+							groups.remove(i);
+						}
+						return groups.isEmpty();
 					}
-					if (group.viewers.isEmpty()) {
-						groups.remove(i);
-					}
-					break;
 				}
 			}
 			return groups.isEmpty();
@@ -181,12 +199,14 @@ public final class ServerTitanBossBars {
 			for (int i = 0; i < groups.size(); i++) {
 				Group group = groups.get(i);
 				boolean ready = false;
-				for (int j = 0; j < group.viewers.size(); j++) {
-					Viewer viewer = group.viewers.get(j);
+				for (int j = 0; j < group.subscriptions.size(); j++) {
+					Subscription subscription = group.subscriptions.get(j);
+					Viewer viewer = subscription.viewer;
 					ServerPlayer player = viewer.player;
 					if (!visible || player.isRemoved() || player.level() != titan.level()
 							|| !inRange(player.getBoundingBox(), titan.getBoundingBox(), viewer.settings.range())) {
-						if (group.event != null) {
+						if (subscription.shown) {
+							subscription.shown = false;
 							group.event.removePlayer(player);
 						}
 						continue;
@@ -199,7 +219,10 @@ public final class ServerTitanBossBars {
 						group.refresh(this);
 						ready = true;
 					}
-					group.event.addPlayer(player);
+					if (!subscription.shown) {
+						group.event.addPlayer(player);
+						subscription.shown = true;
+					}
 				}
 			}
 		}

@@ -96,26 +96,6 @@ public class EntityIronGolemTitan extends EntityTitan implements IBossBarDisplay
 	}
 
 	@Override
-	public int getBossBarInterval() {
-		return 5;
-	}
-
-	@Override
-	public int getBossBarVOffset() {
-		return 0;
-	}
-
-	@Override
-	public int getBossBarVHeight() {
-		return 0;
-	}
-
-	@Override
-	public int getBossBarTextOffset() {
-		return 7;
-	}
-
-	@Override
 	protected void registerGoals() {
 		super.registerGoals();
 		this.goalSelector.addGoal(1, new AnimationIronGolemTitanDeath(this));
