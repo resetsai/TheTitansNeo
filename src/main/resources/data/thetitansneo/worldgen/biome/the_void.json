@@ -28,6 +28,8 @@
 		"axolotls": [
 		],
 		"creature": [
+		],
+		"monster": [
 			{
 				"type": "thetitansneo:witherzilla_minion",
 				"weight": 100,
@@ -36,8 +38,6 @@
 			}
 		],
 		"misc": [
-		],
-		"monster": [
 		],
 		"underground_water_creature": [
 		],

@@ -22,7 +22,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.14.3'
-      - run: gradle --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx4G build runGameTestServer
+      - name: Build and run tests on a fresh game server
+        run: |
+          mkdir -p build/gameTestServer
+          touch build/gameTestServer/server.properties
+          gradle --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx4G build runGameTestServer
       - uses: actions/upload-artifact@v4
         with:
           name: TheTitansNeo-1.0.9-mc1.21.1
