@@ -10,8 +10,8 @@ import com.google.common.collect.Lists;
 
 import it.unimi.dsi.fastutil.doubles.DoubleDoubleImmutablePair;
 import net.byAqua3.thetitansneo.animation.IAnimatedEntity;
+import net.byAqua3.thetitansneo.bossbar.ServerTitanBossBars;
 import net.byAqua3.thetitansneo.damage.DamageSourceTitanAttack;
-import net.byAqua3.thetitansneo.entity.IEntityAnimatedHealth;
 import net.byAqua3.thetitansneo.entity.ai.EntityAITitanLookIdle;
 import net.byAqua3.thetitansneo.entity.ai.EntityAITitanWatchClosest;
 import net.byAqua3.thetitansneo.entity.minion.EnumMinionType;
@@ -86,7 +86,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
 
-public class EntityTitan extends AmbientCreature implements IAnimatedEntity, IEntityAnimatedHealth {
+public class EntityTitan extends AmbientCreature implements IAnimatedEntity {
 
 	private static final EntityDataAccessor<Integer> ANIMATION_ID = SynchedEntityData.defineId(EntityTitan.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> ANIMATION_TICK = SynchedEntityData.defineId(EntityTitan.class, EntityDataSerializers.INT);
@@ -96,7 +96,6 @@ public class EntityTitan extends AmbientCreature implements IAnimatedEntity, IEn
 	private static final EntityDataAccessor<Integer> INVULTIME = SynchedEntityData.defineId(EntityTitan.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Boolean> WAITING = SynchedEntityData.defineId(EntityTitan.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Float> TITAN_HEALTH = SynchedEntityData.defineId(EntityTitan.class, EntityDataSerializers.FLOAT);
-	private static final EntityDataAccessor<Float> ANIMATED_TITAN_HEALTH = SynchedEntityData.defineId(EntityTitan.class, EntityDataSerializers.FLOAT);
 
 	private static final EntityDataAccessor<Integer> MINION_NUMBER = SynchedEntityData.defineId(EntityTitan.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> PRIEST_NUMBER = SynchedEntityData.defineId(EntityTitan.class, EntityDataSerializers.INT);
@@ -212,13 +211,15 @@ public class EntityTitan extends AmbientCreature implements IAnimatedEntity, IEn
 	}
 
 	@Override
-	public float getAnimatedHealth() {
-		return this.entityData.get(ANIMATED_TITAN_HEALTH);
+	public void startSeenByPlayer(ServerPlayer player) {
+		super.startSeenByPlayer(player);
+		ServerTitanBossBars.INSTANCE.track(player, this);
 	}
 
 	@Override
-	public void setAnimatedHealth(float animatedHealth) {
-		this.entityData.set(ANIMATED_TITAN_HEALTH, animatedHealth);
+	public void stopSeenByPlayer(ServerPlayer player) {
+		ServerTitanBossBars.INSTANCE.untrack(player, this);
+		super.stopSeenByPlayer(player);
 	}
 
 	public int getMinionNumber() {
@@ -450,7 +451,6 @@ public class EntityTitan extends AmbientCreature implements IAnimatedEntity, IEn
 		builder.define(TEMPLAR_NUMBER, 0);
 		builder.define(SPECIAL_MINION_NUMBER, 0);
 		builder.define(TITAN_HEALTH, 1.0F);
-		builder.define(ANIMATED_TITAN_HEALTH, 1.0F);
 		builder.define(WAITING, false);
 
 	}
@@ -1907,7 +1907,6 @@ public class EntityTitan extends AmbientCreature implements IAnimatedEntity, IEn
 			this.registerGoals();
 		}
 		this.setHealth(this.getTitanHealth());
-		this.updateAnimatedHealth(this.getTitanHealth(), this.getMaxHealth());
 		super.tick();
 	}
 }

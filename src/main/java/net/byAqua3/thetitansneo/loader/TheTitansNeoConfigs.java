@@ -1,5 +1,6 @@
 package net.byAqua3.thetitansneo.loader;
 
+import net.byAqua3.thetitansneo.network.TitanBarSettings;
 import net.neoforged.fml.ModLoadingContext;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
@@ -14,6 +15,10 @@ public class TheTitansNeoConfigs {
 
 	public static ConfigValue<Boolean> playerHealthBar;
 
+	public static ConfigValue<TitanBarSettings.Mode> titanBossBarMode;
+	public static ConfigValue<TitanBarSettings.Color> vanillaBossBarColor;
+	public static ConfigValue<TitanBarSettings.Overlay> vanillaBossBarOverlay;
+	public static ConfigValue<Boolean> vanillaBossBarShowHealth;
 	public static ConfigValue<Integer> titanBossBarRange;
 	public static ConfigValue<Boolean> titanBossBarAnimated;
 
@@ -261,8 +266,17 @@ public class TheTitansNeoConfigs {
 		titanPartBoxBlue = builder.comment("TitanPartBoxBlue").defineInRange("titanPartBoxBlue", 0, 0, 255);
 		builder.pop();
 		builder.push("titanBossBar");
-		titanBossBarRange = builder.comment("TitanBossBarRange").defineInRange("titanBossBarRange", 256, 0, 1024);
-		titanBossBarAnimated = builder.comment("TitanBossBarAnimated").define("titanBossBarAnimated", true);
+		titanBossBarMode = builder.comment("CUSTOM uses titan textures. VANILLA uses server boss events. OFF hides titan bars.")
+				.defineEnum("titanBossBarMode", TitanBarSettings.Mode.CUSTOM);
+		titanBossBarRange = builder.comment("Display range in blocks, limited by entity tracking distance.")
+				.defineInRange("titanBossBarRange", 256, 0, TitanBarSettings.MAX_RANGE);
+		titanBossBarAnimated = builder.comment("Animate the damage trail on custom bars.").define("titanBossBarAnimated", true);
+		vanillaBossBarColor = builder.comment("Vanilla bar color. AUTO follows the titan type.")
+				.defineEnum("vanillaBossBarColor", TitanBarSettings.Color.AUTO);
+		vanillaBossBarOverlay = builder.comment("Vanilla bar segmentation.")
+				.defineEnum("vanillaBossBarOverlay", TitanBarSettings.Overlay.PROGRESS);
+		vanillaBossBarShowHealth = builder.comment("Append compact health values to vanilla bar titles.")
+				.define("vanillaBossBarShowHealth", false);
 		builder.pop();
 		titanWeaponOldModel = builder.comment("TitanWeaponOldModel").define("titanWeaponOldModel", false);
 		builder.pop();

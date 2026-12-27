@@ -1,6 +1,7 @@
 package net.byAqua3.thetitansneo.loader;
 
 import net.byAqua3.thetitansneo.network.PacketAnimation;
+import net.byAqua3.thetitansneo.network.TitanBarSettings;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -19,4 +20,5 @@ public class TheTitansNeoNetworks {
 
 		registrar = registrar.executesOn(HandlerThread.MAIN);
 		registrar.playToClient(PacketAnimation.TYPE, PacketAnimation.STREAM_CODEC, new PacketAnimation.Handler());
+		registrar.playBidirectional(TitanBarSettings.TYPE, TitanBarSettings.CODEC, TitanBarSettings::handle);
 	}}

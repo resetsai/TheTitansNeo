@@ -352,7 +352,11 @@ public class EntityWitherzilla extends EntityTitan implements RangedAttackMob, I
 
 	@Override
 	public Component getName() {
-		if (this.tickCount % 20 < (3 + this.getRandom().nextInt(3)) || this.getInvulTime() >= 1000) {
+		return getFormName(this.tickCount % 20 < (3 + this.getRandom().nextInt(3)) || this.getInvulTime() >= 1000);
+	}
+
+	public Component getFormName(boolean regnator) {
+		if (regnator) {
 			return Component.literal("Regnator");
 		}
 		return Component.translatable("entity.thetitansneo.witherzilla").withStyle(ChatFormatting.BOLD);
