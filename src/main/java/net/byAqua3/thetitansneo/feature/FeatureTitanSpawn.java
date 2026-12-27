@@ -1,6 +1,5 @@
 package net.byAqua3.thetitansneo.feature;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import com.mojang.serialization.Codec;
@@ -51,33 +50,19 @@ public class FeatureTitanSpawn extends Feature<NoneFeatureConfiguration> {
 	}
 
 	public float distanceToPos(BlockPos blockPos1, BlockPos blockPos2) {
-		int x = blockPos1.getX() - blockPos2.getX();
-		int y = blockPos1.getY() - blockPos2.getY();
-		int z = blockPos1.getZ() - blockPos2.getZ();
-		return Mth.sqrt(x * x + y * y + z * z);
+		return (float) Math.sqrt(blockPos1.distSqr(blockPos2));
+	}
+
+	private SavedDataSpawnedPos spawnData(WorldGenLevel level) {
+		return level.getLevel().getDataStorage().computeIfAbsent(FACTORY, "titan_spawned_pos");
 	}
 
 	public boolean isTitanSpawned(WorldGenLevel level, Entity entity, double range) {
-		SavedDataSpawnedPos savedData = level.getLevel().getDataStorage().computeIfAbsent(FACTORY, "titan_spawned_pos");
-
-		for (BlockPos blockPos : savedData.getSpawnedPos()) {
-			if (this.distanceToPos(blockPos, entity.blockPosition()) < range) {
-				return true;
-			}
-		}
-		return false;
+		return spawnData(level).hasNearby(entity.blockPosition(), range);
 	}
 
 	public void setTitanSpawned(WorldGenLevel level, Entity entity) {
-		SavedDataSpawnedPos savedData = level.getLevel().getDataStorage().computeIfAbsent(FACTORY, "titan_spawned_pos");
-
-		savedData.getSpawnedPos().add(entity.blockPosition().immutable());
-		if (savedData.getSpawnedPos().size() >= 100) {
-			List<BlockPos> newList = new ArrayList<>(savedData.getSpawnedPos().subList(savedData.getSpawnedPos().size() - 80, savedData.getSpawnedPos().size()));
-			savedData.getSpawnedPos().clear();
-			savedData.getSpawnedPos().addAll(newList);
-		}
-		savedData.setDirty();
+		spawnData(level).recordSpawn(entity.blockPosition());
 	}
 
 	public boolean hasTitan(WorldGenLevel level, Entity entity, double range) {
@@ -151,21 +136,50 @@ public class FeatureTitanSpawn extends Feature<NoneFeatureConfiguration> {
 			return null;
 		}
 
-		if (blockState.isAir()) {
+		if (!blockState.isAir()) {
+			return null;
+		}
+
+		SavedDataSpawnedPos data = spawnData(level);
+		if (!data.tryReserve(blockPos, TheTitansNeoConfigs.titanSpawnIntervalDistance.get())) {
+			return null;
+		}
+		boolean spawned = false;
+		try {
 			titan.setPos(x + 0.5D, y, z + 0.5D);
 			titan.setYRot(random.nextFloat() * 360.0F);
-			if (!this.isTitanSpawned(level.getLevel(), titan, TheTitansNeoConfigs.titanSpawnIntervalDistance.get())) {
-				titan.finalizeSpawn(level.getLevel(), level.getCurrentDifficultyAt(titan.blockPosition()), MobSpawnType.STRUCTURE, null);
-				titan.setTitanHealth(titan.getMaxHealth());
-				this.destroyBlocksInAABB(level, titan.getBoundingBox());
-				level.addFreshEntity(titan);
-
-				this.setTitanSpawned(level, titan);
-				TheTitansNeo.LOGGER.info("Found a succesfully spawned {} at {}, {}, {}.", titan.getName().getString(), Mth.floor(titan.getX()), Mth.floor(titan.getY()), Mth.floor(titan.getZ()));
-				return titan;
+			prepareTitan(level, titan);
+			if (titan.getFirstPassenger() instanceof EntitySkeletonTitan rider) {
+				rider.setPos(titan.position());
+				rider.setYRot(titan.getYRot());
+				prepareTitan(level, rider);
 			}
+
+			// A worldgen chunk serializes its entities immediately, including their passengers.
+			spawned = level.addFreshEntity(titan);
+			if (!spawned) {
+				return null;
+			}
+			for (Entity passenger : titan.getPassengers()) {
+				level.addFreshEntity(passenger);
+			}
+			TheTitansNeo.LOGGER.info("Spawned {} at {}, {}, {}.", titan.getName().getString(), x, y, z);
+			return titan;
+		} finally {
+			data.finishSpawn(blockPos, spawned);
 		}
-		return null;
+	}
+
+	private void prepareTitan(WorldGenLevel level, EntityTitan titan) {
+		titan.finalizeSpawn(level.getLevel(), level.getCurrentDifficultyAt(titan.blockPosition()), MobSpawnType.STRUCTURE, null);
+		titan.setTitanHealth(titan.getMaxHealth());
+		this.destroyBlocksInAABB(level, titan.getBoundingBox());
+	}
+
+	EntitySpiderTitan createSpiderJockey(WorldGenLevel level) {
+		EntitySpiderTitan spider = new EntitySpiderTitan(level.getLevel());
+		EntitySkeletonTitan skeleton = new EntitySkeletonTitan(level.getLevel());
+		return skeleton.startRiding(spider) ? spider : null;
 	}
 
 	public void generateWeb(WorldGenLevel level, int x, int y, int z) {
@@ -261,10 +275,10 @@ public class FeatureTitanSpawn extends Feature<NoneFeatureConfiguration> {
 			}
 
 			randomRate = randomSource.nextFloat() * 100.0F;
-			if (randomRate < TheTitansNeoConfigs.blazeTitanSpawnRate.get()) {
+			if (randomRate < TheTitansNeoConfigs.ghastTitanSpawnRate.get()) {
 				int i = blockPos.getX() + randomSource.nextInt(16) + 8;
 				int j = blockPos.getZ() + randomSource.nextInt(16) + 8;
-				int k = worldGenLevel.getHeight(Heightmap.Types.WORLD_SURFACE, i, j);
+				int k = this.getNetherSurface(worldGenLevel, i, j);
 				this.generateTitan(worldGenLevel, randomSource, new EntityGhastTitan(worldGenLevel.getLevel()), i, k, j, true, false);
 			}
 		} else if (worldGenLevel.getLevel().dimension() == Level.OVERWORLD) {
@@ -335,10 +349,9 @@ public class FeatureTitanSpawn extends Feature<NoneFeatureConfiguration> {
 				int i = blockPos.getX() + randomSource.nextInt(16) + 8;
 				int j = blockPos.getZ() + randomSource.nextInt(16) + 8;
 				int k = worldGenLevel.getHeight(Heightmap.Types.WORLD_SURFACE, i, j);
-				EntityTitan spiderTitan = this.generateTitan(worldGenLevel, randomSource, new EntitySpiderTitan(worldGenLevel.getLevel()), i, k, j, true, false);
-				EntityTitan skeletonTitan = this.generateTitan(worldGenLevel, randomSource, new EntitySkeletonTitan(worldGenLevel.getLevel()), i, k, j, true, false);
-				if (skeletonTitan != null && spiderTitan != null) {
-					skeletonTitan.startRiding(spiderTitan);
+				EntitySpiderTitan spider = this.createSpiderJockey(worldGenLevel);
+				if (spider != null) {
+					this.generateTitan(worldGenLevel, randomSource, spider, i, k, j, true, false);
 				}
 			}
 		}

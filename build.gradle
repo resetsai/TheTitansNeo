@@ -8,10 +8,28 @@ version = '1.0.9'
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 def neoVersion = '21.1.209'
+sourceSets {
+    gameTest {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
 neoForge {
     version = neoVersion
+    addModdingDependenciesTo sourceSets.gameTest
     mods {
-        thetitansneo { sourceSet sourceSets.main }
+        thetitansneo {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.gameTest
+        }
+    }
+    runs {
+        gameTestServer {
+            type = 'gameTestServer'
+            sourceSet = sourceSets.gameTest
+            gameDirectory = file('build/gameTestServer')
+        }
     }
     unitTest {
         enable()

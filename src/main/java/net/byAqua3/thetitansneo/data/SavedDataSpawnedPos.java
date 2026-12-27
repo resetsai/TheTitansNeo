@@ -1,6 +1,8 @@
 package net.byAqua3.thetitansneo.data;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import net.minecraft.core.BlockPos;
@@ -12,10 +14,45 @@ import net.minecraft.world.level.saveddata.SavedData;
 
 public class SavedDataSpawnedPos extends SavedData {
 
-	private List<BlockPos> spawnedPos = new CopyOnWriteArrayList<>();
+	private final List<BlockPos> spawnedPos = new CopyOnWriteArrayList<>();
+	// Parallel chunk generation must respect in-progress spawns without saving them to disk.
+	private final Set<BlockPos> pending = new HashSet<>();
 	
 	public List<BlockPos> getSpawnedPos() {
 		return spawnedPos;
+	}
+
+	public synchronized boolean hasNearby(BlockPos pos, double range) {
+		for (BlockPos other : spawnedPos) {
+			if (pos.closerThan(other, range)) {
+				return true;
+			}
+		}
+		for (BlockPos other : pending) {
+			if (pos.closerThan(other, range)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	public synchronized boolean tryReserve(BlockPos pos, double range) {
+		return !hasNearby(pos, range) && pending.add(pos.immutable());
+	}
+
+	public synchronized void finishSpawn(BlockPos pos, boolean spawned) {
+		pending.remove(pos);
+		if (spawned) {
+			recordSpawn(pos);
+		}
+	}
+
+	public synchronized void recordSpawn(BlockPos pos) {
+		spawnedPos.add(pos.immutable());
+		if (spawnedPos.size() >= 100) {
+			spawnedPos.subList(0, spawnedPos.size() - 80).clear();
+		}
+		setDirty();
 	}
 
 	public static SavedDataSpawnedPos load(CompoundTag tag, HolderLookup.Provider provider) {
@@ -40,8 +77,7 @@ public class SavedDataSpawnedPos extends SavedData {
 	public CompoundTag save(CompoundTag tag, HolderLookup.Provider provider) {
 		ListTag tagList = new ListTag();
 
-		for (int i = 0; i < this.getSpawnedPos().size(); i++) {
-			BlockPos blockPos = this.getSpawnedPos().get(i);
+		for (BlockPos blockPos : spawnedPos) {
 			CompoundTag compoundTag = new CompoundTag();
 			compoundTag.putInt("x", blockPos.getX());
 			compoundTag.putInt("y", blockPos.getY());
