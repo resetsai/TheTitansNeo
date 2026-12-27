@@ -1,10 +1,15 @@
 package net.byAqua3.thetitansneo.feature;
 
+import java.util.Optional;
+
 import net.byAqua3.thetitansneo.TheTitansNeo;
 import net.byAqua3.thetitansneo.entity.titan.EntitySkeletonTitan;
 import net.byAqua3.thetitansneo.entity.titan.EntitySpiderTitan;
 import net.byAqua3.thetitansneo.loader.TheTitansNeoEntities;
 import net.byAqua3.thetitansneo.loader.TheTitansNeoFeatures;
+import net.byAqua3.thetitansneo.trigger.TriggerTitanDeath;
+import net.byAqua3.thetitansneo.trigger.TriggerTitanWake;
+import net.minecraft.advancements.critereon.EntityPredicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
@@ -15,12 +20,46 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 @GameTestHolder(TheTitansNeo.MODID)
 @PrefixGameTestTemplate(false)
 public class TitanSpawnGameTests {
+	@GameTest(templateNamespace = "minecraft", template = "bastion/mobs/empty")
+	public static void spiderJockeyCriteriaCheckBothEntities(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var player = FakePlayerFactory.getMinecraft(level);
+		var id = ResourceLocation.fromNamespaceAndPath(TheTitansNeo.MODID, "entity/kill_spider_jockey_titan");
+		var criteria = level.getServer().getAdvancements().get(id).value().criteria();
+		var spiderRule = (TriggerTitanDeath.Instance) criteria.get("thetitansneo:kill_spider_jockey_titan_from_spider_titan").triggerInstance();
+		var riderRule = (TriggerTitanDeath.Instance) criteria.get("thetitansneo:kill_spider_jockey_titan_from_skeleton_titan").triggerInstance();
+		var spider = TheTitansNeoFeatures.TITAN_SPAWN.get().createSpiderJockey(level);
+		var skeleton = spider.getFirstPassenger();
+		helper.assertTrue(spiderRule.matches(player, EntityPredicate.createContext(player, spider)), "Expected a spider with a skeleton");
+		helper.assertTrue(riderRule.matches(player, EntityPredicate.createContext(player, skeleton)), "Expected a skeleton on a spider");
+
+		skeleton.stopRiding();
+		var pig = EntityType.PIG.create(level);
+		helper.assertTrue(pig.startRiding(spider, true), "Cannot set up non-skeleton passenger");
+		helper.assertTrue(skeleton.startRiding(pig, true), "Cannot set up non-spider vehicle");
+		helper.assertTrue(!spiderRule.matches(player, EntityPredicate.createContext(player, spider)), "Wrong passenger accepted");
+		helper.assertTrue(!riderRule.matches(player, EntityPredicate.createContext(player, skeleton)), "Wrong mount accepted");
+		helper.succeed();
+	}
+
+	@GameTest(templateNamespace = "minecraft", template = "bastion/mobs/empty")
+	public static void optionalEntityConditionsMatchWhenOmitted(GameTestHelper helper) {
+		var player = FakePlayerFactory.getMinecraft(helper.getLevel());
+		var context = EntityPredicate.createContext(player, player);
+		var wake = new TriggerTitanWake.Instance(Optional.empty(), Optional.empty());
+		var death = new TriggerTitanDeath.Instance(Optional.empty(), Optional.empty());
+		helper.assertTrue(wake.matches(player, context), "Unfiltered wake should match");
+		helper.assertTrue(death.matches(player, context), "Unfiltered death should match");
+		helper.succeed();
+	}
+
 	@GameTest(templateNamespace = "minecraft", template = "bastion/mobs/empty")
 	public static void undeadTagsSurviveDataPackLoading(GameTestHelper helper) {
 		for (String name : new String[] { "undead", "inverted_healing_and_harm", "sensitive_to_smite",

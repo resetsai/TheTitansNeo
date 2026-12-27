@@ -164,6 +164,11 @@
 			"thetitansneo:turretgrounddestruction"
 		]
 	},
+	"turretshoot3": {
+		"sounds": [
+			"thetitansneo:mortarshot"
+		]
+	},
 	"mortarshoot": {
 		"sounds": [
 			"thetitansneo:mortarshot"

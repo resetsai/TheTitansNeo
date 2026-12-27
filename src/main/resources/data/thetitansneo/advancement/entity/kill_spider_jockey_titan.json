@@ -10,15 +10,7 @@
 						"predicate": {
 							"type": "thetitansneo:spider_titan",
 							"passenger": {
-								"entity": [
-									{
-										"condition": "minecraft:entity_properties",
-										"entity": "this",
-										"predicate": {
-											"type": "thetitansneo:skeleton_titan"
-										}
-									}
-								]
+								"type": "thetitansneo:skeleton_titan"
 							}
 						}
 					}
@@ -35,15 +27,7 @@
 						"predicate": {
 							"type": "thetitansneo:skeleton_titan",
 							"vehicle": {
-								"entity": [
-									{
-										"condition": "minecraft:entity_properties",
-										"entity": "this",
-										"predicate": {
-											"type": "thetitansneo:spider_titan"
-										}
-									}
-								]
+								"type": "thetitansneo:spider_titan"
 							}
 						}
 					}

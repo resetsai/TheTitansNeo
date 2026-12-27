@@ -29,7 +29,7 @@ public class TriggerTitanWake extends SimpleCriterionTrigger<TriggerTitanWake.In
 	public static record Instance(Optional<ContextAwarePredicate> player, Optional<ContextAwarePredicate> entity) implements SimpleCriterionTrigger.SimpleInstance {
 
 		public boolean matches(ServerPlayer player, LootContext context) {
-			return this.entity.get().matches(context);
+			return this.entity.isEmpty() || this.entity.get().matches(context);
 		}
 
 		@Override
