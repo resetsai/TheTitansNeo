@@ -148,20 +148,6 @@ public class FeatureTitanSpawn extends Feature<NoneFeatureConfiguration> {
 		return skeleton.startRiding(spider) ? spider : null;
 	}
 
-	public void generateWeb(WorldGenLevel level, int x, int y, int z) {
-		for (int l1 = x - 11; l1 <= x + 11; l1++) {
-			for (int j1 = y - 11; j1 <= y; j1++) {
-				for (int i2 = z - 11; i2 <= z + 11; i2++) {
-					BlockPos blockPos = new BlockPos(l1, j1, i2);
-					BlockState blockState = level.getBlockState(blockPos);
-					if (blockState.getDestroySpeed(level, blockPos) >= 0.0F) {
-						level.setBlock(blockPos, Blocks.COBWEB.defaultBlockState(), 0, 2);
-					}
-				}
-			}
-		}
-	}
-
 	public void generateGold(WorldGenLevel level, int x, int y, int z, int diax, int diaz) {
 		for (int l1 = x - diax; l1 <= x + diax; l1++) {
 			for (int i2 = z - diaz; i2 <= z + diaz; i2++) {
@@ -293,10 +279,7 @@ public class FeatureTitanSpawn extends Feature<NoneFeatureConfiguration> {
 				int i = blockPos.getX() + randomSource.nextInt(16) + 8;
 				int j = blockPos.getZ() + randomSource.nextInt(16) + 8;
 				int k = worldGenLevel.getHeight(Heightmap.Types.WORLD_SURFACE, i, j);
-				EntityTitan spiderTitan = this.generateTitan(worldGenLevel, randomSource, new EntitySpiderTitan(worldGenLevel.getLevel()), i, k, j, true, false);
-				if (spiderTitan != null) {
-					this.generateWeb(worldGenLevel, i, k, j);
-				}
+				this.generateTitan(worldGenLevel, randomSource, new EntitySpiderTitan(worldGenLevel.getLevel()), i, k, j, true, false);
 			}
 
 			randomRate = randomSource.nextFloat() * 100.0F;
@@ -304,10 +287,7 @@ public class FeatureTitanSpawn extends Feature<NoneFeatureConfiguration> {
 				int i = blockPos.getX() + randomSource.nextInt(16) + 8;
 				int j = blockPos.getZ() + randomSource.nextInt(16) + 8;
 				int k = this.getSurface(worldGenLevel, i, j);
-				EntityTitan caveSpiderTitan = this.generateTitan(worldGenLevel, randomSource, new EntityCaveSpiderTitan(worldGenLevel.getLevel()), i, k, j, true, false);
-				if (caveSpiderTitan != null) {
-					this.generateWeb(worldGenLevel, i, k, j);
-				}
+				this.generateTitan(worldGenLevel, randomSource, new EntityCaveSpiderTitan(worldGenLevel.getLevel()), i, k, j, true, false);
 			}
 
 			randomRate = randomSource.nextFloat() * 100.0F;
