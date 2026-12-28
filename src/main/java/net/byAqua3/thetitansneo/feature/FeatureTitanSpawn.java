@@ -82,7 +82,7 @@ public class FeatureTitanSpawn extends Feature<NoneFeatureConfiguration> {
 	}
 
 	public int getNetherSurface(WorldGenLevel level, int x, int z) {
-		if (TheTitansNeoConfigs.getBoolean(TheTitansNeoConfigs.titanSpawnNetherTop, true)) {
+		if (TheTitansNeoConfigs.getBoolean(TheTitansNeoConfigs.titanSpawnNetherTop, false)) {
 			return level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
 		}
 		return this.getSurface(level, x, z);

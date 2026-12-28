@@ -353,7 +353,7 @@ public class TheTitansNeoConfigs {
 		playerSpawnPosProtect = builder.comment("PlayerSpawnPosProtect").define("playerSpawnPosProtect", true);
 		playerSpawnPosDistance = builder.comment("PlayerSpawnPosDistance").defineInRange("playerSpawnPosDistance", 1024.0D, 0.0D, 2048.0D);
 		titanSpawnIntervalDistance = builder.comment("TitanSpawnIntervalDistance").defineInRange("titanSpawnIntervalDistance", 512.0D, 512.0D, 2048.0D);
-		titanSpawnNetherTop = builder.comment("TitanSpawnNetherTop").define("titanSpawnNetherTop", true);
+		titanSpawnNetherTop = builder.comment("TitanSpawnNetherTop").define("titanSpawnNetherTop", false);
 		builder.pop();
 		builder.push("spawnRate");
 		builder.push("minion");
