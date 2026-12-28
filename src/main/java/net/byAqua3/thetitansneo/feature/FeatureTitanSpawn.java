@@ -23,13 +23,11 @@ import net.byAqua3.thetitansneo.entity.titan.EntityZombieTitan;
 import net.byAqua3.thetitansneo.loader.TheTitansNeoConfigs;
 import net.byAqua3.thetitansneo.loader.TheTitansNeoDimensions;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
@@ -39,7 +37,6 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraft.world.phys.AABB;
 
 public class FeatureTitanSpawn extends Feature<NoneFeatureConfiguration> {
 
@@ -89,36 +86,6 @@ public class FeatureTitanSpawn extends Feature<NoneFeatureConfiguration> {
 			return level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
 		}
 		return this.getSurface(level, x, z);
-	}
-
-	public void destroyBlocksInAABB(WorldGenLevel level, AABB aabb) {
-		if (aabb == null || level.isClientSide()) {
-			return;
-		}
-
-		int minX = Mth.floor(aabb.minX);
-		int minY = Mth.floor(aabb.minY);
-		int minZ = Mth.floor(aabb.minZ);
-		int maxX = Mth.floor(aabb.maxX);
-		int maxY = Mth.floor(aabb.maxY);
-		int maxZ = Mth.floor(aabb.maxZ);
-
-		for (int y = minY; y <= maxY; y++) {
-			for (int x = minX; x <= maxX; x++) {
-				for (int z = minZ; z <= maxZ; z++) {
-					BlockPos blockPos = new BlockPos(x, y, z);
-					BlockState blockState = level.getBlockState(blockPos);
-					Block block = blockState.getBlock();
-
-					if (!blockState.isAir() && blockState.getDestroySpeed(level, blockPos) >= 0.0F) {
-						if (!(block instanceof BaseFireBlock)) {
-							level.levelEvent(2001, blockPos, Block.getId(blockState));
-						}
-						level.setBlock(blockPos, Blocks.AIR.defaultBlockState(), 0);
-					}
-				}
-			}
-		}
 	}
 
 	public EntityTitan generateTitan(WorldGenLevel level, RandomSource random, EntityTitan titan, int x, int y, int z, boolean spawnPosProtect, boolean canSpawnLiquid) {
@@ -173,7 +140,6 @@ public class FeatureTitanSpawn extends Feature<NoneFeatureConfiguration> {
 	private void prepareTitan(WorldGenLevel level, EntityTitan titan) {
 		titan.finalizeSpawn(level.getLevel(), level.getCurrentDifficultyAt(titan.blockPosition()), MobSpawnType.STRUCTURE, null);
 		titan.setTitanHealth(titan.getMaxHealth());
-		this.destroyBlocksInAABB(level, titan.getBoundingBox());
 	}
 
 	EntitySpiderTitan createSpiderJockey(WorldGenLevel level) {

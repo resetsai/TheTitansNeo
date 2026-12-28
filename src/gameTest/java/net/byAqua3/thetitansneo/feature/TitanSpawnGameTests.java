@@ -5,6 +5,7 @@ import java.util.Optional;
 import net.byAqua3.thetitansneo.TheTitansNeo;
 import net.byAqua3.thetitansneo.entity.titan.EntitySkeletonTitan;
 import net.byAqua3.thetitansneo.entity.titan.EntitySpiderTitan;
+import net.byAqua3.thetitansneo.entity.titan.EntityTitan;
 import net.byAqua3.thetitansneo.loader.TheTitansNeoEntities;
 import net.byAqua3.thetitansneo.loader.TheTitansNeoFeatures;
 import net.byAqua3.thetitansneo.trigger.TriggerTitanDeath;
@@ -20,6 +21,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -96,7 +98,22 @@ public class TitanSpawnGameTests {
 		var pos = helper.absolutePos(BlockPos.ZERO).atY(200);
 		var spider = feature.createSpiderJockey(level);
 		helper.assertTrue(spider != null, "Could not mount skeleton on spider");
-		var mount = feature.generateTitan(level, level.random, spider, pos.getX(), pos.getY(), pos.getZ(), false, false);
+		// Probe the wide mount and the taller rider separately, away from the spawn anchor.
+		var besideMount = pos.offset(10, 2, 0);
+		var aboveMount = pos.above(18);
+		var originalSide = level.getBlockState(besideMount);
+		var originalTop = level.getBlockState(aboveMount);
+		EntityTitan mount;
+		try {
+			level.setBlockAndUpdate(besideMount, Blocks.STONE.defaultBlockState());
+			level.setBlockAndUpdate(aboveMount, Blocks.GLASS.defaultBlockState());
+			mount = feature.generateTitan(level, level.random, spider, pos.getX(), pos.getY(), pos.getZ(), false, false);
+			helper.assertTrue(level.getBlockState(besideMount).is(Blocks.STONE), "Spider spawn removed terrain");
+			helper.assertTrue(level.getBlockState(aboveMount).is(Blocks.GLASS), "Rider spawn removed terrain");
+		} finally {
+			level.setBlockAndUpdate(besideMount, originalSide);
+			level.setBlockAndUpdate(aboveMount, originalTop);
+		}
 		helper.assertTrue(mount instanceof EntitySpiderTitan, "Spider titan was not added");
 		helper.assertTrue(mount.getFirstPassenger() instanceof EntitySkeletonTitan, "Skeleton rider is missing");
 		helper.assertTrue(mount.getFirstPassenger().isAddedToLevel(), "Rider was not added to the level");
