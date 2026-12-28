@@ -671,11 +671,7 @@ public class EntityWitherzilla extends EntityTitan implements RangedAttackMob, I
 				ChunkPos chunkPos = this.chunkPosition();
 				serverLevel.getChunkSource().addRegionTicket(TicketType.FORCED, chunkPos, 0, chunkPos);
 
-				if (this.getTarget() != null && this.getTarget() instanceof EntityEnderColossus) {
-					serverLevel.setWeatherParameters(0, 0, false, false);
-				} else {
-					serverLevel.setWeatherParameters(0, 1000000, true, true);
-				}
+				TitanWorldEffects.applyWitherzillaWeather(serverLevel, this.getTarget());
 
 				ImmutableList<Entity> entities = ImmutableList.copyOf(serverLevel.getAllEntities());
 				for (Entity entity : entities) {
@@ -765,9 +761,8 @@ public class EntityWitherzilla extends EntityTitan implements RangedAttackMob, I
 		}
 		this.omegaCounter--;
 
-		if (!this.level().isClientSide()) {
-			ServerLevel serverLevel = (ServerLevel) this.level();
-			serverLevel.setDayTime(18000L);
+		if (this.level() instanceof ServerLevel serverLevel) {
+			TitanWorldEffects.setMidnight(serverLevel);
 		}
 
 		if (this.getTarget() != null && !this.getTarget().isAlive()) {

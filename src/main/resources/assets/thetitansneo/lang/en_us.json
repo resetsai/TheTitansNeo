@@ -87,6 +87,8 @@
   "thetitansneo.configuration.witherzilla": "Witherzilla",
   "thetitansneo.configuration.titanFriendlyFire": "FriendlyFire",
   "thetitansneo.configuration.titanAttackCreateMode": "AttackCreateMode",
+  "thetitansneo.configuration.blockTitanTimeAndWeatherChanges": "Block Titan time and weather changes",
+  "thetitansneo.configuration.blockTitanTimeAndWeatherChanges.tooltip": "Prevent Titans from changing the time of day, starting storms or clearing the sky. Also block storms from carrying both the Ultima Blade and Optima Axe. Natural cycles and lightning attacks are unaffected.",
   "thetitansneo.configuration.titanFallBlockDecayFactor": "FallBlockDecayFactor",
   "thetitansneo.configuration.omegafishSubdueRate": "SubdueRate",
   "thetitansneo.configuration.caveSpiderTitanSubdueRate": "SubdueRate",

@@ -8,8 +8,8 @@ import com.google.common.collect.ImmutableList;
 import net.byAqua3.thetitansneo.damage.DamageSourceTitanAttack;
 import net.byAqua3.thetitansneo.entity.EntityColorLightningBolt;
 import net.byAqua3.thetitansneo.entity.projectile.IEntityProjectileTitan;
-import net.byAqua3.thetitansneo.entity.titan.EntityEnderColossus;
 import net.byAqua3.thetitansneo.entity.titan.EntityTitan;
+import net.byAqua3.thetitansneo.entity.titan.TitanWorldEffects;
 import net.byAqua3.thetitansneo.loader.TheTitansNeoAttributes;
 import net.byAqua3.thetitansneo.loader.TheTitansNeoEnchantments;
 import net.byAqua3.thetitansneo.loader.TheTitansNeoItemTags;
@@ -71,30 +71,15 @@ public class TheTitansNeoEvent {
 				TheTitansNeoTriggers.ROOT.get().trigger(serverPlayer);
 			}
 
-			if (ItemUtils.hasItem(player.getInventory(), TheTitansNeoItems.ULTIMA_BLADE.get()) && ItemUtils.hasItem(player.getInventory(), TheTitansNeoItems.OPTIMA_AXE.get())) {
-				boolean flag = true;
+			if (level instanceof ServerLevel serverLevel && ItemUtils.hasItem(player.getInventory(), TheTitansNeoItems.ULTIMA_BLADE.get()) && ItemUtils.hasItem(player.getInventory(), TheTitansNeoItems.OPTIMA_AXE.get())) {
+				TitanWorldEffects.tryStartThunderstorm(serverLevel);
 
-				if (!player.level().isClientSide()) {
-					ServerLevel serverLevel = (ServerLevel) player.level();
-
-					ImmutableList<Entity> entities = ImmutableList.copyOf(serverLevel.getAllEntities());
-					for (Entity entity : entities) {
-						if (entity != null && entity.isAlive() && entity instanceof EntityEnderColossus) {
-							flag = false;
-						}
-					}
-
-					if (flag) {
-						serverLevel.setWeatherParameters(0, ServerLevel.THUNDER_DURATION.sample(serverLevel.getRandom()), true, true);
-					}
-
-					if (level.random.nextInt(60) == 0) {
-						for (Entity entity : entities) {
-							if (entity != null && entity != player && entity.isAlive() && entity instanceof LivingEntity) {
-								EntityColorLightningBolt colorLightningBolt = new EntityColorLightningBolt(level, level.getRandom().nextFloat(), level.getRandom().nextFloat(), level.getRandom().nextFloat());
-								colorLightningBolt.setPos(entity.getX(), entity.getY() + entity.getBbHeight(), entity.getZ());
-								level.addFreshEntity(colorLightningBolt);
-							}
+				if (level.random.nextInt(60) == 0) {
+					for (Entity entity : ImmutableList.copyOf(serverLevel.getAllEntities())) {
+						if (entity != player && entity instanceof LivingEntity && entity.isAlive()) {
+							EntityColorLightningBolt colorLightningBolt = new EntityColorLightningBolt(level, level.getRandom().nextFloat(), level.getRandom().nextFloat(), level.getRandom().nextFloat());
+							colorLightningBolt.setPos(entity.getX(), entity.getY() + entity.getBbHeight(), entity.getZ());
+							level.addFreshEntity(colorLightningBolt);
 						}
 					}
 				}

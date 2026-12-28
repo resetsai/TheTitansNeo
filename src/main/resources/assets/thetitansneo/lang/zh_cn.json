@@ -87,6 +87,8 @@
   "thetitansneo.configuration.witherzilla": "凋灵斯拉",
   "thetitansneo.configuration.titanFriendlyFire": "友伤",
   "thetitansneo.configuration.titanAttackCreateMode": "主动攻击创造模式",
+  "thetitansneo.configuration.blockTitanTimeAndWeatherChanges": "阻止泰坦改变时间和天气",
+  "thetitansneo.configuration.blockTitanTimeAndWeatherChanges.tooltip": "阻止泰坦改变昼夜时间、引发雷暴或强制放晴，同时阻止创世之刃与完美之斧组合引发雷暴。原版昼夜、天气循环和战斗落雷不受影响。",
   "thetitansneo.configuration.titanFallBlockDecayFactor": "掉落方块衰变因子",
   "thetitansneo.configuration.omegafishSubdueRate": "驯服概率",
   "thetitansneo.configuration.caveSpiderTitanSubdueRate": "驯服概率",

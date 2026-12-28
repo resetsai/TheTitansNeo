@@ -44,6 +44,7 @@ public class TheTitansNeoConfigs {
 
 	public static ConfigValue<Boolean> titanFriendlyFire;
 	public static ConfigValue<Boolean> titanAttackCreateMode;
+	public static ConfigValue<Boolean> blockTitanTimeAndWeatherChanges;
 	public static ConfigValue<Double> titanFallBlockDecayFactor;
 
 	public static ConfigValue<Double> creeperTitanChargedRate;
@@ -331,6 +332,8 @@ public class TheTitansNeoConfigs {
 		builder.push("titan");
 		titanFriendlyFire = builder.comment("TitanFriendlyFire").define("titanFriendlyFire", true);
 		titanAttackCreateMode = builder.comment("TitanAttackCreateMode").define("titanAttackCreateMode", true);
+		blockTitanTimeAndWeatherChanges = builder.comment("Prevent Titans from changing the time of day or weather. Also block thunderstorms from carrying both the Ultima Blade and Optima Axe.")
+				.define("blockTitanTimeAndWeatherChanges", true);
 		titanFallBlockDecayFactor = builder.comment("TitanFallBlockDecayFactor").defineInRange("titanFallBlockDecayFactor", 0.5D, 0.0D, 1.0D);
 		builder.push("omegafish");
 		omegafishSubdueRate = builder.comment("OmegafishSubdueRate").defineInRange("omegafishSubdueRate", 0.01D, 0.0D, 100.0D);

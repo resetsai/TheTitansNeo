@@ -865,9 +865,8 @@ public class EntityEnderColossus extends EntityTitan implements IEntityMultiPart
 				this.playSound(TheTitansNeoSounds.TITAN_ENDER_COLOSUS_SCREAM_LONG.get(), Float.MAX_VALUE, 1.0F);
 			}
 			if (this.getAnimationTick() > 80) {
-				if (!this.level().isClientSide()) {
-					ServerLevel serverLevel = (ServerLevel) this.level();
-					serverLevel.setWeatherParameters(0, 0, false, false);
+				if (this.level() instanceof ServerLevel serverLevel) {
+					TitanWorldEffects.clearWeather(serverLevel);
 				}
 				this.setScreaming(false);
 
@@ -1152,11 +1151,8 @@ public class EntityEnderColossus extends EntityTitan implements IEntityMultiPart
 		}
 		if (this.roarcooldownTimer == 0) {
 			this.setScreaming(true);
-			if (!this.level().isClientSide()) {
-				ServerLevel level = (ServerLevel) this.level();
-				if (level.dimensionType().hasSkyLight() && level.isDay()) {
-					level.setDayTime(level.getDayTime() + 14000L);
-				}
+			if (this.level() instanceof ServerLevel serverLevel) {
+				TitanWorldEffects.onEnderColossusRoar(serverLevel);
 			}
 		}
 		if (this.roarcooldownTimer >= 60 || !this.isAlive()) {

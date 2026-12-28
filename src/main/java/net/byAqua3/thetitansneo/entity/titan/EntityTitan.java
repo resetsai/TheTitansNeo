@@ -36,7 +36,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.network.protocol.game.ClientboundHurtAnimationPacket;
-import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -1353,20 +1352,8 @@ public class EntityTitan extends AmbientCreature implements IAnimatedEntity {
 	}
 
 	public void addDayTime(long maxDayTime, long addTime) {
-		if (this.getWaiting()) {
-			return;
-		}
-		if (!this.level().isClientSide()) {
-			ServerLevel serverLevel = (ServerLevel) this.level();
-			ServerChunkCache serverChunkCache = serverLevel.getChunkSource();
-
-			if (serverLevel.getDayTime() < maxDayTime) {
-				serverLevel.setDayTime(serverLevel.getDayTime() + 50L);
-			}
-
-			for (ServerPlayer player : serverLevel.players()) {
-				serverChunkCache.broadcastAndSend(player, new ClientboundSetTimePacket(serverLevel.getGameTime(), serverLevel.getDayTime(), serverLevel.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT)));
-			}
+		if (this.level() instanceof ServerLevel serverLevel && !this.getWaiting()) {
+			TitanWorldEffects.advanceDayTime(serverLevel, maxDayTime, addTime);
 		}
 	}
 
